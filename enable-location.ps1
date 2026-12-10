@@ -12,30 +12,39 @@ try {
     # 1. デバイス全体の位置情報アクセス許可 (Allow)
     $Step = "1.ConsentStore"
     $ConsentPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location'
+    w "# 1. デバイス全体の位置情報アクセス許可 (Allow)"
+    W $ConsentPath
     if (-not (Test-Path $ConsentPath)) { New-Item -Path $ConsentPath -Force | Out-Null }
     Set-ItemProperty -Path $ConsentPath -Name 'Value' -Value 'Allow' -Type String -Force
 
     # 2. Windows 10/11 位置情報サービスの有効化 (0 = 有効 / 1 = 無効)
     $Step = "2.LocationAndSensors"
     $SensorPath = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors'
+    w "# 2. Windows 10/11 位置情報サービスの有効化 (0 = 有効 / 1 = 無効)"
+    w $SensorPath
     if (-not (Test-Path $SensorPath)) { New-Item -Path $SensorPath -Force | Out-Null }
     Set-ItemProperty -Path $SensorPath -Name 'DisableLocation' -Value 0 -Type DWord -Force
     Set-ItemProperty -Path $SensorPath -Name 'DisableWindowsLocationProvider' -Value 0 -Type DWord -Force
 
     # 3. Geolocation Service (lfsvc) を自動起動にして開始
     $Step = "3.Service_lfsvc"
+    w "# 3. Geolocation Service (lfsvc) を自動起動にして開始"
     Set-Service -Name 'lfsvc' -StartupType Automatic
     Start-Service -Name 'lfsvc'
 
     # 4. Google Chrome でバクラク勤怠（サブドメイン含む）の位置情報を強制許可
     $Step = "4.ChromePolicy"
     $ChromeGeoPath = 'HKLM:\SOFTWARE\Policies\Google\Chrome\GeolocationAllowedForUrls'
+    w "# 4. Google Chrome でバクラク勤怠（サブドメイン含む）の位置情報を強制許可"
+    w $ChromeGeoPath
     if (-not (Test-Path $ChromeGeoPath)) { New-Item -Path $ChromeGeoPath -Force | Out-Null }
     Set-ItemProperty -Path $ChromeGeoPath -Name '1' -Value 'https://[*.]bakuraku.jp' -Type String -Force
 
     # 5. Microsoft Edge でバクラク勤怠（サブドメイン含む）の位置情報を強制許可
     $Step = "5.EdgePolicy"
     $EdgeGeoPath = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\GeolocationAllowedForUrls'
+    w "# 5. Microsoft Edge でバクラク勤怠（サブドメイン含む）の位置情報を強制許可"
+    w $EdgeGeoPath
     if (-not (Test-Path $EdgeGeoPath)) { New-Item -Path $EdgeGeoPath -Force | Out-Null }
     Set-ItemProperty -Path $EdgeGeoPath -Name '1' -Value 'https://[*.]bakuraku.jp' -Type String -Force
 
