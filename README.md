@@ -1,0 +1,2 @@
+# test_lanscope
+LANSCOPEでpcへ配信するファイルの場所
